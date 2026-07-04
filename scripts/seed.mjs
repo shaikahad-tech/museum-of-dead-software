@@ -5,8 +5,12 @@ import pg from 'pg'
 for (const f of ['.env.development.local', '.env.local', '.env']) {
   if (!fs.existsSync(f)) continue
   for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
-    const m = line.match(/^([A-Z_0-9]+)="?([^"]*)"?$/)
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2]
+    const m = line.match(/^([A-Z_0-9]+)=(.*)$/)
+    if (m && !process.env[m[1]]) {
+      let v = m[2].trim()
+      if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) v = v.slice(1, -1)
+      process.env[m[1]] = v
+    }
   }
 }
 

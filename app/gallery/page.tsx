@@ -48,7 +48,9 @@ export default async function GalleryPage({
           The Collection
         </h1>
         <p className="max-w-2xl leading-relaxed text-muted-foreground">
-          {total === 1 ? 'One artifact is' : `${total} artifacts are`} currently on display.
+          {total === 1
+            ? 'One artifact is currently on display.'
+            : `${total} artifacts are currently on display.`}{' '}
           Artifacts are grouped by wing and catalogued by the museum&apos;s resident docent.
         </p>
       </header>
