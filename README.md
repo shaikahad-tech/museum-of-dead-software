@@ -1,33 +1,24 @@
-# museum-of-dead-software
+# The Museum of Dead Software
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+A digital museum that preserves and celebrates abandoned websites, discontinued desktop applications, and dead games. Visitors browse three curatorial wings, view AI-written museum placards for each artifact, and submit their own lost software for accession into the permanent collection.
 
-## Built with v0
+#Overview
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+The Museum is a full-featured collection management system with:
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_xys7eFE3aH6tiWhihR9PgofAAYOF)
+Three Wings**: Websites (GeoCities shrines, old forums), Desktop Software (WinAmp, system utilities, shareware), Games (abandoned MMOs, Flash games)
+- AI Docent**: Each artifact gets a formal museum placard written by Claude Sonnet, with metadata (era, category, condition, historical context)
+- Submission Pipeline**: Visitors donate screenshots, links, or source code; the system extracts evidence, runs a cost-gated pre-check (Haiku), streams the docent's analysis in real time, and publishes to the gallery
+- Moderation**: Password-gated admin dashboard for curators to review pending exhibits and manage visitor reports
+- Content Deduplication**: Identical artifacts are detected and merged using normalized content hashing
+- Rate Limiting**: Per-IP submission throttling; spam honeypot field
 
-## Getting Started
+## Tech Stack
 
-First, run the development server:
+- Framework**: [Next.js 16](https://nextjs.org) (App Router)
+- Database**: [Neon](https://neon.tech) PostgreSQL + [Drizzle ORM](https://orm.drizzle.team)
+- Storage**: [Vercel Blob](https://vercel.com/docs/vercel-blob) (screenshots, HTML zips)
+- Design**: [Tailwind CSS](https://tailwindcss.com) + custom theme (museum palette: charcoal, brass, cream)
+- UI Components**: [shadcn/ui](https://ui.shadcn.com)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-## Learn More
-
-To learn more, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+- Please visit https://museum-of-dead-software.vercel.app/    --->to ascess site 
