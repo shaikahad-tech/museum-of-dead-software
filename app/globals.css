@@ -101,3 +101,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+@utility placard-texture {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    oklch(1 0 0 / 1.2%) 3px,
+    oklch(1 0 0 / 1.2%) 4px
+  );
+}
