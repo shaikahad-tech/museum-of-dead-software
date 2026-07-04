@@ -17,8 +17,7 @@ Three Wings**: Websites (GeoCities shrines, old forums), Desktop Software (WinAm
 
 - Framework**: [Next.js 16](https://nextjs.org) (App Router)
 - Database**: [Neon](https://neon.tech) PostgreSQL + [Drizzle ORM](https://orm.drizzle.team)
-- Storage**: [Vercel Blob](https://vercel.com/docs/vercel-blob) (screenshots, HTML zips)
 - Design**: [Tailwind CSS](https://tailwindcss.com) + custom theme (museum palette: charcoal, brass, cream)
 - UI Components**: [shadcn/ui](https://ui.shadcn.com)
 
-- Please visit https://museum-of-dead-software.vercel.app/    --->to ascess site 
+- Please visit https://museum-of-dead-software.vercel.app/   
