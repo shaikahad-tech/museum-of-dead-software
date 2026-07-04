@@ -43,6 +43,6 @@ export async function uploadArtifact(
 
 /** Resolve a stored storage key into a URL the browser can load. */
 export function artifactUrl(storageKey: string): string {
-  if (storageKey.startsWith('http')) return storageKey
+  if (storageKey.startsWith('http') || storageKey.startsWith('/')) return storageKey
   return `/api/artifact?path=${encodeURIComponent(storageKey)}`
 }
