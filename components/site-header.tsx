@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 const navLinks = [
+  { href: '/play', label: 'Play' },
   { href: '/gallery', label: 'Collection' },
   { href: '/gallery?wing=website', label: 'Websites' },
   { href: '/gallery?wing=desktop_app', label: 'Desktop Software' },

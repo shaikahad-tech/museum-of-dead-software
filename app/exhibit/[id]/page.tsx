@@ -5,6 +5,7 @@ import { MuseumPlacard } from '@/components/museum-placard'
 import { ReportButton } from '@/components/report-button'
 import { artifactUrl } from '@/lib/blob'
 import { getExhibit } from '@/lib/data'
+import { playableCase } from '@/lib/play/cases'
 import { formatAccession, formatEra, wingLabel } from '@/lib/format'
 
 export async function generateMetadata({
@@ -82,7 +83,8 @@ export default async function ExhibitPage({ params }: { params: Promise<{ id: st
 
         {/* The placard beside it */}
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <MuseumPlacard placard={exhibit.placard} accession={accession} era={era} tags={tags} />
+          {playableCase(exhibit.contentHash) && <Link href={`/exhibit/${exhibit.id}/play`} className="block border border-primary p-4 text-center text-sm uppercase tracking-widest text-primary hover:bg-primary hover:text-primary-foreground">Play reconstruction</Link>}
+          <MuseumPlacard placard={exhibit.placard!} accession={accession} era={era} tags={tags} />
 
           <div className="flex flex-col gap-2 border border-border bg-card p-4 text-xs text-muted-foreground">
             {exhibit.sourceUrl && (
