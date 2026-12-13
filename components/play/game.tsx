@@ -179,7 +179,7 @@ export function Game({
               key={k + round}
               steps={steps}
               act={(s) => {
-                if (!done && steps.length < 150) act(s)
+                if (steps.length < 150) act(s)
               }}
               previous={old?.runs.at(-1)}
               sound={sound}

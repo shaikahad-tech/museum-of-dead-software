@@ -268,8 +268,8 @@ export function Drawer({ games }: { games: Games }) {
             <button
               key={r.key}
               onClick={() => {
-                tone(r.key)
                 sound(r.key)
+                tone(r.key, () => sound(''))
               }}
             >
               {info[keys.indexOf(r.key)][3]} · 0.6s{' '}

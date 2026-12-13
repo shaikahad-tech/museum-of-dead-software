@@ -24,7 +24,7 @@ export default async function GalleryPage({
   }>
 }) {
   const params = await searchParams
-  const year = /^[0-9]{1,4}$/.test(params.year || '') ? params.year || '' : ''
+  const year = /^[1-9][0-9]{0,3}$/.test(params.year || '') ? params.year || '' : ''
   const wing = params.wing
   const tag = params.tag
   const page = Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1)

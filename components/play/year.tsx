@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 export function Year({ year }: { year: string }) {
   const [value, set] = useState(year || '2001'),
     router = useRouter()
+  const valid = Number.isInteger(+value) && +value >= 1 && +value <= 9999
   function change(y: string) {
     const q = new URLSearchParams(location.search)
     q.delete('page')
@@ -19,7 +20,11 @@ export function Year({ year }: { year: string }) {
         change(value)
       }}
     >
-      <button type="button" onClick={() => change(String(+value - 1))}>
+      <button
+        type="button"
+        disabled={!valid || +value === 1}
+        onClick={() => change(String(+value - 1))}
+      >
         − Year
       </button>
       <input
@@ -41,7 +46,11 @@ export function Year({ year }: { year: string }) {
         onChange={(e) => set(e.target.value)}
       />
       <button>Apply</button>
-      <button type="button" onClick={() => change(String(+value + 1))}>
+      <button
+        type="button"
+        disabled={!valid || +value === 9999}
+        onClick={() => change(String(+value + 1))}
+      >
         + Year
       </button>
       <button type="button" onClick={() => change('')}>

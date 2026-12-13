@@ -101,10 +101,10 @@ export function clearReports() {
   keys.forEach((k) => put('draft-' + k, ''))
 }
 let audio: AudioContext | undefined
-export function tone(key?: CaseKey) {
+export function tone(key?: CaseKey, finished?: () => void) {
   if (audio) void audio.close()
   audio = undefined
-  if (!key || !window.AudioContext) return
+  if (!key || !window.AudioContext) return finished?.()
   const ctx = (audio = new AudioContext())
   const i = keys.indexOf(key)
   for (let j = 0; j < 3; j++) {
@@ -116,6 +116,14 @@ export function tone(key?: CaseKey) {
     g.gain.setValueAtTime(0.05, t)
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28)
     o.connect(g).connect(ctx.destination)
+    if (j === 2) {
+      o.onended = () => {
+        if (audio !== ctx) return
+        audio = undefined
+        void ctx.close()
+        finished?.()
+      }
+    }
     o.start(t)
     o.stop(t + 0.28)
   }
