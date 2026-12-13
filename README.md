@@ -1,23 +1,28 @@
 # The Museum of Dead Software
 
-A digital museum that preserves and celebrates abandoned websites, discontinued desktop applications, and dead games. Visitors browse three curatorial wings, view AI-written museum placards for each artifact, and submit their own lost software for accession into the permanent collection.
+Explore discontinued games, desktop apps and websites through screenshots and short exhibit labels. Visitors can submit an artifact, and the app checks for duplicates before a curator reviews the submission.
 
-#Overview
+[Browse the collection](https://museum-of-dead-software.vercel.app/gallery) · [Visit PixelPets Plaza](https://museum-of-dead-software.vercel.app/exhibit/0e3cf153-b778-4123-a770-480efa39eea2)
 
-The Museum is a full-featured collection management system with:
+![From the museum entrance through the collection to the PixelPets Plaza exhibit](gallery.gif)
 
-Three Wings**: Websites (GeoCities shrines, old forums), Desktop Software (WinAmp, system utilities, shareware), Games (abandoned MMOs, Flash games)
-- AI Docent**: Each artifact gets a formal museum placard written by Claude Sonnet, with metadata (era, category, condition, historical context)
-- Submission Pipeline**: Visitors donate screenshots, links, or source code; the system extracts evidence, runs a cost-gated pre-check (Haiku), streams the docent's analysis in real time, and publishes to the gallery
-- Moderation**: Password-gated admin dashboard for curators to review pending exhibits and manage visitor reports
-- Content Deduplication**: Identical artifacts are detected and merged using normalized content hashing
-- Rate Limiting**: Per-IP submission throttling; spam honeypot field
+## From submission to exhibit
 
-## Tech Stack
+| Stage | How it works |
+| --- | --- |
+| Intake | [Upload validation](lib/validate-upload.ts), [rate limits](lib/rate-limit.ts) and [content hashes](lib/hashing.ts) help filter invalid and duplicate submissions. |
+| Interpretation | A [two-model workflow](lib/docent.ts) uses Haiku to screen evidence and Sonnet to write a placard. The prompt asks the model to flag uncertain dates and origins. |
+| Curation | The [admin area](app/admin) supports review and moderation. The [gallery](app/gallery) filters published exhibits by wing and tag. |
 
-- Framework**: [Next.js 16](https://nextjs.org) (App Router)
-- Database**: [Neon](https://neon.tech) PostgreSQL + [Drizzle ORM](https://orm.drizzle.team)
-- Design**: [Tailwind CSS](https://tailwindcss.com) + custom theme (museum palette: charcoal, brass, cream)
-- UI Components**: [shadcn/ui](https://ui.shadcn.com)
+## Run the gallery locally
 
-- Please visit https://museum-of-dead-software.vercel.app/   
+Use Node.js 22, pnpm and an empty development PostgreSQL database. Set `DATABASE_URL` in your shell to that database before running these commands. Review the [Drizzle schema](lib/db/schema.ts) before applying it.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dlx drizzle-kit push --dialect=postgresql --schema=./lib/db/schema.ts --url="$DATABASE_URL"
+node scripts/seed.mjs
+pnpm dev
+```
+
+Open the [local collection](http://localhost:3000/gallery). The seed script adds six example exhibits. Live submissions also need Vercel Blob and AI Gateway access. Configure `IP_HASH_SALT` for rate limiting and `ADMIN_PASSWORD` for curator access.
