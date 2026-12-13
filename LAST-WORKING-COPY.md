@@ -1,13 +1,20 @@
-# Last Working Copy curator guide
+# Museum After Hours
 
-The six playable reconstructions attach only to the six seeded exhibits. Each registration in `lib/play/cases.ts` matches the SHA-256 hash of `seed:` followed by the exact title in `scripts/seed.mjs`. A published record with another hash remains a normal exhibit. The play route checks publication on every request.
+Use the README local seed instructions with a disposable database. Visit /play or take a seat from the entrance. The floor plan and list only include published seeded exhibits with placards. The gallery year filter includes endpoints and shows undated records separately. All six reconstructions are fictional.
 
-Start at `/play`, or follow “Play reconstruction” from an exhibit. Reports are stored in the visitor's browser and can be cleared from the drawer. Each game is a fictional reconstruction. None reads or executes submitted artifacts.
+## Curator walkthrough
 
-To register a seventh case, add the seeded title and key to `lib/play/cases.ts`, then add its scene, success rule, report text and hint to `components/play/game.tsx`. Keep game evidence deterministic and identify invented material.
+- DeskPal — keep notes 1, 3 and 5. Open the discarded invitation.
+- RingWorld — change Echo to Grove and Fable to Atlas. Run the surfer. These two edits preserve five of seven edges, optimal because each loop needs an exit.
+- PixelPets — Feed, Request receipt, Copy nickname, Record gesture. The receipt arrives on turn four. Other choices produce partial records.
+- Shardfall — photograph Bakery, use Bell twice, Ferry, Wait and photograph Square. Choose the first shot for a private farewell or the second for the crowd and guild endings. Restart after filing to compare ghost positions. The square holds dancers. Uncalled walkers follow the schedule.
+- TuneTracker — test the three painted controls. Move Play, Stop and Seek to 1, 4 and 7. A one-unit deviation can work if regions do not overlap.
+- Shrine — pin all three years. Cite 2001 for Contradicted, 1999 for Supported and 2003 for Unknown.
 
-## Current playable scope
+The drawer opens after two cases. File a second run to compare decisions. Keep original retains the chosen report while rotating the two newest runs. State lives in browser storage with a memory fallback for the current app session. Drafts retain up to 150 moves. Sound requires opt-in. The motion switch is below the main content.
 
-DeskPal has a three-note evidence puzzle. RingWorld has a seven-page cycle. PixelPets uses a four-turn receipt queue. Shardfall has a six-beat shutdown. TuneTracker uses a control recovery checklist. Dave's shrine asks visitors to classify three claims. The drawer lets visitors select three reports for a printable label after all six cases are filed.
+After six reports, select a claim and one citation per wing. Print the label, then walk through the six memories. The dependency atlas is a hypothetical exercise.
 
-These are compact first versions. The Shardfall residents and scheduling, TuneTracker movable hit regions, RingWorld documented-edge scoring, and cross-run ghost replay described in the design brief remain future work.
+## Maintenance
+
+Use Node 22.18+ or 24 to run node scripts/play.test.mjs. Run the TypeScript check separately because Next config skips type validation. For a new case register the exact seed title in lib/play/cases.ts, add a key in components/play/reports.ts and a dynamic import in game.tsx. Implement a SceneProps component and Ledger result, supply a sound and update the drawer's station coordinates, captions and six-case thresholds. Extend rule tests and exercise direct URLs after withdrawing the record.

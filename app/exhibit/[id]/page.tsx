@@ -26,10 +26,15 @@ export async function generateMetadata({
   }
 }
 
-export default async function ExhibitPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ExhibitPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const data = await getExhibit(id).catch(() => null)
-  if (!data || data.exhibit.status !== 'published' || !data.exhibit.placard) notFound()
+  if (!data || data.exhibit.status !== 'published' || !data.exhibit.placard)
+    notFound()
 
   const { exhibit, assets, tags } = data
   const screenshots = assets.filter((a) => a.kind === 'screenshot')
@@ -58,7 +63,11 @@ export default async function ExhibitPage({ params }: { params: Promise<{ id: st
         <div className="flex flex-col gap-6 lg:col-span-3">
           {screenshots.length > 0 ? (
             screenshots.map((shot, i) => (
-              <figure key={shot.id} className="flex flex-col gap-2">
+              <figure
+                style={{ viewTransitionName: i === 0 ? 'artifact' : undefined }}
+                key={shot.id}
+                className="flex flex-col gap-2"
+              >
                 <div className="border-8 border-primary/50 bg-background shadow-[0_0_80px_-16px_var(--brass)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -68,7 +77,8 @@ export default async function ExhibitPage({ params }: { params: Promise<{ id: st
                   />
                 </div>
                 <figcaption className="text-center text-xs text-muted-foreground italic">
-                  Fig. {i + 1} — {exhibit.title}, as preserved at time of accession.
+                  Fig. {i + 1} — {exhibit.title}, as preserved at time of
+                  accession.
                 </figcaption>
               </figure>
             ))
@@ -79,12 +89,21 @@ export default async function ExhibitPage({ params }: { params: Promise<{ id: st
               </p>
             </div>
           )}
+          {playableCase(exhibit.contentHash) && (
+            <a className="seat" href={`/exhibit/${exhibit.id}/play`}>
+              Play reconstruction
+            </a>
+          )}
         </div>
 
         {/* The placard beside it */}
         <div className="flex flex-col gap-4 lg:col-span-2">
-          {playableCase(exhibit.contentHash) && <Link href={`/exhibit/${exhibit.id}/play`} className="block border border-primary p-4 text-center text-sm uppercase tracking-widest text-primary hover:bg-primary hover:text-primary-foreground">Play reconstruction</Link>}
-          <MuseumPlacard placard={exhibit.placard!} accession={accession} era={era} tags={tags} />
+          <MuseumPlacard
+            placard={exhibit.placard!}
+            accession={accession}
+            era={era}
+            tags={tags}
+          />
 
           <div className="flex flex-col gap-2 border border-border bg-card p-4 text-xs text-muted-foreground">
             {exhibit.sourceUrl && (

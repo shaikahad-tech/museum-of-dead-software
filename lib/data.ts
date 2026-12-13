@@ -26,7 +26,9 @@ async function attachThumbnails(rows: Exhibit[]): Promise<ExhibitWithThumb[]> {
   })
 }
 
-export async function getRecentExhibits(limit = 6): Promise<ExhibitWithThumb[]> {
+export async function getRecentExhibits(
+  limit = 6,
+): Promise<ExhibitWithThumb[]> {
   const rows = await db
     .select()
     .from(exhibits)
@@ -46,6 +48,7 @@ export async function getWingCounts(): Promise<Record<string, number>> {
 }
 
 export async function getGalleryExhibits(options: {
+  year?: number
   wing?: string
   tag?: string
   page?: number
@@ -53,8 +56,14 @@ export async function getGalleryExhibits(options: {
 }): Promise<{ items: ExhibitWithThumb[]; total: number }> {
   const { wing, tag, page = 1, pageSize = 12 } = options
   const conditions = [eq(exhibits.status, 'published' as const)]
+  if (options.year)
+    conditions.push(
+      sql`(${exhibits.eraStart} IS NULL OR ${exhibits.eraStart} <= ${options.year}) AND (${exhibits.eraEnd} IS NULL OR ${exhibits.eraEnd} >= ${options.year})`,
+    )
   if (wing && ['website', 'desktop_app', 'game'].includes(wing)) {
-    conditions.push(eq(exhibits.category, wing as 'website' | 'desktop_app' | 'game'))
+    conditions.push(
+      eq(exhibits.category, wing as 'website' | 'desktop_app' | 'game'),
+    )
   }
   if (tag) {
     conditions.push(
@@ -81,7 +90,11 @@ export async function getGalleryExhibits(options: {
 }
 
 export async function getExhibit(id: string) {
-  const rows = await db.select().from(exhibits).where(eq(exhibits.id, id)).limit(1)
+  const rows = await db
+    .select()
+    .from(exhibits)
+    .where(eq(exhibits.id, id))
+    .limit(1)
   const exhibit = rows[0]
   if (!exhibit) return null
   const [assets, tagRows] = await Promise.all([
@@ -102,7 +115,10 @@ export async function getAllTags(): Promise<{ name: string; total: number }[]> {
     .innerJoin(exhibitTags, eq(exhibitTags.tagId, tags.id))
     .innerJoin(
       exhibits,
-      and(eq(exhibits.id, exhibitTags.exhibitId), eq(exhibits.status, 'published')),
+      and(
+        eq(exhibits.id, exhibitTags.exhibitId),
+        eq(exhibits.status, 'published'),
+      ),
     )
     .groupBy(tags.name)
     .orderBy(desc(count(exhibitTags.exhibitId)))

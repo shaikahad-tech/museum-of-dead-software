@@ -1,15 +1,390 @@
 'use client'
-import { useEffect,useState } from 'react'
-import { clearReports,readReports,type Report } from './reports'
-export function Drawer(){
-  const [reports,setReports]=useState<Report[]>([])
-  const [chosen,setChosen]=useState<string[]>([])
-  useEffect(()=>setReports(readReports()),[])
-  const chosenReports=reports.filter(x=>chosen.includes(x.key))
-  return <section className="mt-12 border-t border-border pt-8"><h2 className="font-serif text-3xl">Conservation drawer</h2>
-    <p className="mt-2">{reports.length<2?'File two cases to open the drawer.':`${reports.length} of six cases filed.`}</p>
-    {reports.length>=2&&<div className="mt-5 space-y-3">{reports.map(r=><label key={r.key} className="block border p-4"><input type="checkbox" checked={chosen.includes(r.key)} disabled={chosen.length===3&&!chosen.includes(r.key)} onChange={()=>setChosen(chosen.includes(r.key)?chosen.filter(x=>x!==r.key):[...chosen,r.key])}/> <strong>{r.title}</strong><span className="block">Preserved · {r.fact}</span><span className="block">Lost · {r.loss}</span><span className="block">Unknown · {r.question}</span></label>)}</div>}
-    {reports.length===6&&chosenReports.length===3&&<article className="mt-6 border border-primary p-5"><h3 className="font-serif text-2xl">Exhibition label</h3><p>Software survives as evidence, action and memory. These three cases preserve {chosenReports.map(x=>x.fact.toLowerCase()).join(', ')}. They leave open {chosenReports.map(x=>x.question.toLowerCase()).join(' ')}</p><button onClick={()=>window.print()} className="mt-4 border p-2 print:hidden">Print label</button></article>}
-    {reports.length>0&&<button onClick={()=>{clearReports();setReports([]);setChosen([])}} className="mt-5 text-sm underline">Clear local reports</button>}
-  </section>
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import {
+  keys,
+  readReports,
+  clearReports,
+  tone,
+  get,
+  put,
+  type Report,
+} from './reports'
+import type { stations, CaseKey } from '@/lib/play/cases'
+type Games = Awaited<ReturnType<typeof stations>>
+const info = [
+  [
+    'Find Dad at the station',
+    'Calendar import',
+    'Recurring appointments vanish',
+    'Paper keys',
+  ],
+  [
+    'Reconnect seven neighbors',
+    'Hosting',
+    'Next links stop responding',
+    'Dial tone',
+  ],
+  ['Keep a meal receipt', 'Runtime', 'Pet gestures freeze', 'Ear chirp'],
+  ['Keep the last photograph', 'Server', 'Dancers disconnect', 'Ferry bell'],
+  ['Repair three controls', 'Runtime', 'Playback stops', 'Three notes'],
+  ['Date the missing signatures', 'Hosting', 'Signing closes', 'Page chime'],
+]
+export function Seat({ games }: { games: Games }) {
+  const [href, set] = useState('/play')
+  useEffect(() => {
+    const rows = readReports(),
+      next =
+        games.find((g) => get('draft-' + g.key).length > 2) ||
+        games.find((g) => !rows.some((r) => r.key === g.key))
+    if (next) set('/exhibit/' + next.id + '/play')
+  }, [games])
+  return (
+    <Link className="seat" href={href}>
+      Take a seat →
+    </Link>
+  )
+}
+export function Motion() {
+  const [off, set] = useState(false)
+  function apply(v: boolean) {
+    document.documentElement.classList.toggle('still', v)
+    set(v)
+  }
+  useEffect(() => apply(get('mds-still') === 'yes'), [])
+  return (
+    <button
+      className="p-3 text-xs"
+      onClick={() => {
+        put('mds-still', off ? 'no' : 'yes')
+        apply(!off)
+      }}
+    >
+      Motion · {off ? 'reduced' : 'system'}
+    </button>
+  )
+}
+function Compare({ report: r }: { report: Report }) {
+  const [a, b] = r.runs,
+    [split, set] = useState(50)
+  if (!b) return null
+  const n = Math.max(a.steps.length, b.steps.length),
+    diff = Array.from({ length: n }, (_, i) => i).find(
+      (i) => a.steps[i] !== b.steps[i],
+    )
+  return (
+    <details>
+      <summary>
+        Compare visits ·{' '}
+        {diff === undefined ? 'identical' : 'diverge at ' + (diff + 1)}
+      </summary>
+      <input
+        aria-label="Comparison divider"
+        type="range"
+        min="25"
+        max="75"
+        value={split}
+        onChange={(e) => set(+e.target.value)}
+      />
+      {Array.from({ length: n + 1 }, (_, i) => (
+        <div
+          key={i}
+          className={'compare ' + (i === diff ? 'paper' : '')}
+          style={{ gridTemplateColumns: split + '% 1fr' }}
+        >
+          {[a, b].map((v, j) => (
+            <span key={j}>
+              {j ? 'Latest' : 'Earlier'} ·{' '}
+              {i === n ? v.fact + ' / ' + v.loss : v.steps[i] || '—'}
+            </span>
+          ))}
+        </div>
+      ))}
+    </details>
+  )
+}
+export function Drawer({ games }: { games: Games }) {
+  const [rows, set] = useState<Report[]>([]),
+    [selected, pick] = useState(0),
+    [list, toggle] = useState(false),
+    [off, disable] = useState(''),
+    [playing, sound] = useState(''),
+    [chosen, choose] = useState<CaseKey[]>([]),
+    [claim, say] = useState(''),
+    [walk, move] = useState(-1)
+  useEffect(() => {
+    set(readReports().filter((r) => games.some((g) => g.key === r.key)))
+    return () => tone()
+  }, [games])
+  const wing = (k: CaseKey) => games.find((g) => g.key === k)?.wing
+  const evidence = rows.filter((r) => chosen.includes(r.key)),
+    ready = evidence.length === 3 && claim
+  const slot = (i: number) => [0, 1, 2, 5, 3, 4][keys.indexOf(games[i].key)]
+  const g = games[selected],
+    filed = (k: CaseKey) => rows.some((r) => r.key === k)
+  return (
+    <main className="night">
+      <small>After hours · Fictional reconstructions</small>
+      <h1>Last Working Copy</h1>
+      {g ? (
+        <>
+          <nav>
+            <button onClick={() => toggle(!list)}>
+              {list ? 'Floor plan' : 'List view'}
+            </button>
+            <span>
+              {rows.length} / {games.length} filed
+            </span>
+          </nav>
+          {list ? (
+            games.map((x) => (
+              <Link
+                className="row"
+                key={x.id}
+                href={'/exhibit/' + x.id + '/play'}
+              >
+                {x.game} · {filed(x.key) ? 'Filed' : 'Open'}
+              </Link>
+            ))
+          ) : (
+            <div className="plan">
+              <div className="map">
+                <svg
+                  viewBox="0 0 300 210"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M150 205V160H15V15H285V160H150M105 15V160M195 15V160M15 90H285 M5 5H295V170H160V205H140V170H5Z"
+                    fill="none"
+                    stroke="currentColor"
+                  />
+                  {['Desktop', 'Web', 'Games'].map((s, i) => (
+                    <text
+                      key={s}
+                      x={60 + 90 * i}
+                      y={29}
+                      fontSize="9"
+                      textAnchor="middle"
+                      fill="currentColor"
+                    >
+                      {s}
+                    </text>
+                  ))}
+                  <path
+                    key={selected}
+                    className="trace"
+                    d={
+                      'M150 205V145H' +
+                      (60 + 90 * (slot(selected) % 3)) +
+                      'V' +
+                      (55 + 75 * Math.floor(slot(selected) / 3))
+                    }
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    fill="none"
+                  />
+                </svg>
+                {games.map((x, i) => (
+                  <button
+                    key={x.key}
+                    style={{
+                      left: 20 + 30 * (slot(i) % 3) + '%',
+                      top: 26 + 36 * Math.floor(slot(i) / 3) + '%',
+                    }}
+                    aria-pressed={selected === i}
+                    aria-label={x.game}
+                    onFocus={() => pick(i)}
+                    onClick={() => pick(i)}
+                  >
+                    0{keys.indexOf(x.key) + 1}
+                    {filed(x.key) ? '✓' : ''}
+                  </button>
+                ))}
+                <small>Entrance</small>
+              </div>
+              <article key={g.id}>
+                <small>
+                  {g.wing.replace('_', ' ')} · {filed(g.key) ? 'Filed' : 'Open'}
+                </small>
+                <h2>{g.game}</h2>
+                <p>{g.title}</p>
+                {info[keys.indexOf(g.key)][0]}
+                <Link className="seat mt-4" href={'/exhibit/' + g.id + '/play'}>
+                  Play reconstruction →
+                </Link>
+              </article>
+            </div>
+          )}
+        </>
+      ) : (
+        <p>There are no playable exhibits on display.</p>
+      )}
+      <details>
+        <summary>Dependency atlas · hypothetical outage</summary>
+        {['Hosting', 'Runtime', 'Server', 'Calendar import', ''].map((s) => (
+          <button key={s} aria-pressed={off === s} onClick={() => disable(s)}>
+            {s || 'Restore all'}
+          </button>
+        ))}
+        {games.map((x) => {
+          const [, dep, loss] = info[keys.indexOf(x.key)]
+          return (
+            <p key={x.key}>
+              <span style={{ opacity: dep === off ? 0.55 : 1 }}>
+                {dep} ── {x.title}
+              </span>{' '}
+              · {dep === off ? loss + ' · photograph remains' : 'available'}
+            </p>
+          )
+        })}
+      </details>
+      <h2>Conservation drawer</h2>
+      {rows.length < 2 ? (
+        'Complete two cases to unlock.'
+      ) : (
+        <section className="drawer">
+          {rows.map((r) => (
+            <article key={r.key}>
+              <small>
+                0{keys.indexOf(r.key) + 1} / {wing(r.key)}
+              </small>
+              <h2>{r.title}</h2>
+              <div className="tiles">
+                <p>Archive · {r.fact}</p>
+                <p>Memory · {r.memory}</p>
+              </div>
+              Lost · {r.loss}
+              <p>{r.question}</p>
+              <Compare report={r} />
+            </article>
+          ))}
+        </section>
+      )}
+      {rows.length > 0 && (
+        <details>
+          <summary>Sound cabinet</summary>
+          {rows.map((r) => (
+            <button
+              key={r.key}
+              onClick={() => {
+                tone(r.key)
+                sound(r.key)
+              }}
+            >
+              {info[keys.indexOf(r.key)][3]} · 0.6s{' '}
+              {playing === r.key && <span className="scope">▂▅█▃▇▂</span>}
+            </button>
+          ))}
+          <button
+            onClick={() => {
+              tone()
+              sound('')
+            }}
+          >
+            Stop
+          </button>
+        </details>
+      )}
+      {rows.length === 6 && (
+        <>
+          <h2>Conservation hearing</h2>
+          <p>Choose one fact from each wing to defend a claim.</p>
+          <select
+            aria-label="Claim"
+            value={claim}
+            onChange={(e) => say(e.target.value)}
+          >
+            <option value="">Choose a claim</option>
+            <option>Records outlast the machines.</option>
+            <option>Every recovery leaves a gap.</option>
+          </select>
+          {rows.map((r) => (
+            <label className="row" key={r.key}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(r.key)}
+                onChange={() =>
+                  choose(
+                    chosen.includes(r.key)
+                      ? chosen.filter((k) => k !== r.key)
+                      : [
+                          ...chosen.filter((k) => wing(k) !== wing(r.key)),
+                          r.key,
+                        ],
+                  )
+                }
+              />
+              {wing(r.key)} · {r.fact}
+            </label>
+          ))}
+          {!ready ? (
+            <p>
+              Needed ·{' '}
+              {['desktop_app', 'website', 'game']
+                .filter((w) => !chosen.some((k) => wing(k) === w))
+                .join(', ')}{' '}
+              {!claim && ' / claim'}
+            </p>
+          ) : (
+            <>
+              <article className="paper" id="label">
+                <small>MDS / Fictional reconstruction</small>
+                <h2>{claim}</h2>
+                {evidence.map((r) => (
+                  <p key={r.key}>
+                    {r.title} — {r.fact} Lost · {r.loss}
+                  </p>
+                ))}
+                {evidence[0].question}
+              </article>
+              <button onClick={() => window.print()}>Print label</button>
+              <details>
+                <summary>Plain text</summary>
+                {claim}{' '}
+                {evidence
+                  .map((r) => r.title + ' — ' + r.fact + ' / ' + r.loss)
+                  .join(' ')}{' '}
+                {evidence[0].question}
+              </details>
+              {walk < 0 ? (
+                <button onClick={() => move(0)}>Closing walk</button>
+              ) : (
+                <section className="hall" key={walk}>
+                  {walk < 6 ? (
+                    <>
+                      <h2>{rows[walk].title}</h2>
+                      <p>{rows[walk].memory}</p>
+                      <p>{rows[walk].fact}</p>
+                      <button onClick={() => move(walk + 1)}>
+                        {walk === 5 ? 'Switch off lamp' : 'Next station'}
+                      </button>
+                    </>
+                  ) : (
+                    <h2 className="darken">{rows[5].question}</h2>
+                  )}
+                  <button onClick={() => move(-1)}>Reopen museum</button>
+                  <a href="#label">View label</a>
+                </section>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {rows.length > 0 && (
+        <button
+          onClick={() => {
+            if (confirm('Clear all local reports and saved turns?')) {
+              clearReports()
+              set([])
+              choose([])
+              move(-1)
+            }
+          }}
+        >
+          Clear local progress
+        </button>
+      )}
+    </main>
+  )
 }

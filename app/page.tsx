@@ -1,3 +1,5 @@
+import { Seat } from '@/components/play/drawer'
+import { stations } from '@/lib/play/cases'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -30,7 +32,8 @@ const wings = [
   },
 ]
 
-export default function Home() {
+export default async function Home() {
+  const games = await stations().catch(() => [])
   return (
     <main>
       {/* Hero */}
@@ -46,24 +49,41 @@ export default function Home() {
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/30 to-background" />
         </div>
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-4 py-24 text-center md:px-6 md:py-36">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-4 py-14 text-center md:px-6 md:py-20">
           <p className="text-xs tracking-[0.35em] text-primary uppercase">
-            Est. in memoriam &middot; Open in perpetuity
+            One computer is still on.
           </p>
           <h1 className="max-w-3xl font-serif text-5xl leading-tight font-medium text-foreground text-balance md:text-7xl">
             The Museum of Dead Software
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground text-pretty md:text-lg">
-            A permanent collection of abandoned websites, discontinued applications, and games
-            whose servers have gone dark. Every artifact receives a placard. Every placard is
-            written by our resident docent, who has seen too much.
+            A permanent collection of abandoned websites, discontinued
+            applications, and games whose servers have gone dark. Every artifact
+            receives a placard. Every placard is written by our resident docent,
+            who has seen too much.
           </p>
+          <div className="lamplight" aria-hidden="true" />
+          <svg
+            aria-hidden="true"
+            width="155"
+            viewBox="0 0 180 79"
+            fill="#211c16"
+            stroke="var(--primary)"
+            strokeWidth="1.4"
+          >
+            <path d="M5 70H175M22 70V78M158 70V78M38 68L57 34L30 9L20 20L52 34M20 20L14 37L38 15L30 9" />
+            <rect x="71" y="6" width="67" height="51" rx="5" />
+            <rect x="77" y="12" width="55" height="35" rx="4" fill="#503b24" />
+            <path d="M85 24l5 4-5 4m8 0h7M96 57v6h17v-6M73 63h62l6 7H67Z" />
+            <circle cx="130" cy="52" r="1.2" fill="gold" />
+          </svg>{' '}
+          <Seat games={games} />{' '}
           <div className="mt-2 flex flex-col items-center gap-3 sm:flex-row">
             <Link
               href="/gallery"
               className="border border-primary bg-primary px-6 py-3 text-xs tracking-widest text-primary-foreground uppercase transition-opacity hover:opacity-90"
             >
-              Enter the Collection
+              Browse the collection
             </Link>
             <Link
               href="/submit"
@@ -78,7 +98,9 @@ export default function Home() {
       {/* Wings */}
       <section className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
         <div className="mb-10 flex flex-col gap-2">
-          <p className="text-xs tracking-[0.3em] text-primary uppercase">Permanent Exhibitions</p>
+          <p className="text-xs tracking-[0.3em] text-primary uppercase">
+            Permanent Exhibitions
+          </p>
           <h2 className="font-serif text-3xl text-foreground text-balance md:text-4xl">
             Three Wings. One Cause of Death Each.
           </h2>
@@ -100,14 +122,17 @@ export default function Home() {
       {/* Accession CTA */}
       <section className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-5 px-4 py-16 text-center md:px-6 md:py-24">
-          <p className="text-xs tracking-[0.3em] text-primary uppercase">Accessions Office</p>
+          <p className="text-xs tracking-[0.3em] text-primary uppercase">
+            Accessions Office
+          </p>
           <h2 className="max-w-2xl font-serif text-3xl text-foreground text-balance md:text-4xl">
             Do you possess the remains of dead software?
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground text-pretty md:text-base">
-            Screenshots, saved HTML, a URL that no longer resolves &mdash; the museum accepts all
-            manner of digital remains. Our docent will examine your donation, date it, determine
-            the cause of death, and prepare a placard for permanent display.
+            Screenshots, saved HTML, a URL that no longer resolves &mdash; the
+            museum accepts all manner of digital remains. Our docent will
+            examine your donation, date it, determine the cause of death, and
+            prepare a placard for permanent display.
           </p>
           <Link
             href="/submit"
@@ -126,7 +151,9 @@ async function WingCard({
 }: {
   wing: { slug: string; title: string; image: string; blurb: string }
 }) {
-  const counts = await getWingCounts().catch(() => ({}) as Record<string, number>)
+  const counts = await getWingCounts().catch(
+    () => ({}) as Record<string, number>,
+  )
   const total = counts[wing.slug] ?? 0
   return (
     <Link
@@ -149,7 +176,9 @@ async function WingCard({
             {total} {total === 1 ? 'artifact' : 'artifacts'}
           </span>
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">{wing.blurb}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+          {wing.blurb}
+        </p>
       </div>
     </Link>
   )
@@ -163,7 +192,9 @@ async function RecentAccessions() {
       <div className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
         <div className="mb-10 flex items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <p className="text-xs tracking-[0.3em] text-primary uppercase">Recent Accessions</p>
+            <p className="text-xs tracking-[0.3em] text-primary uppercase">
+              Recent Accessions
+            </p>
             <h2 className="font-serif text-3xl text-foreground md:text-4xl">
               Newly Interred in the Collection
             </h2>

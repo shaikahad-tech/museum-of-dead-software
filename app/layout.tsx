@@ -1,3 +1,4 @@
+import { Motion } from '@/components/play/drawer'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Geist } from 'next/font/google'
@@ -34,11 +35,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`bg-background ${geist.variable} ${cormorant.variable}`}>
+    <html
+      lang="en"
+      className={`bg-background ${geist.variable} ${cormorant.variable}`}
+    >
       <body className="font-sans antialiased">
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
           <div className="flex-1">{children}</div>
+          <Motion />
           <SiteFooter />
         </div>
         {process.env.NODE_ENV === 'production' && <Analytics />}

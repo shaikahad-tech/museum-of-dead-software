@@ -20,7 +20,10 @@ export function SiteHeader() {
             The Museum of Dead Software
           </span>
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-4 md:gap-6">
+        <nav aria-label="Main" className="flex items-center gap-2 md:gap-5">
+          <Link className="md:hidden py-3" href="/play">
+            Play
+          </Link>
           {navLinks.map((link) => (
             <Link
               key={link.label}
@@ -40,7 +43,7 @@ export function SiteHeader() {
             href="/submit"
             className="border border-primary px-3 py-1.5 text-xs tracking-widest text-primary uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            Donate an Artifact
+            Donate<span className="hidden lg:inline"> an Artifact</span>
           </Link>
         </nav>
       </div>
