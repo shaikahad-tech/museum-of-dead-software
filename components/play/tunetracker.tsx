@@ -1,3 +1,4 @@
+import { Transport } from './transport'
 import { Ledger, type SceneProps } from './game'
 import { aligned } from './evidence'
 const labels = ['Play', 'Stop', 'Seek']
@@ -17,6 +18,7 @@ export default function Tune({ steps, act, sound }: SceneProps) {
         <small>TT / skin editor 4.5</small>
         <h2>Diagnose three clicks</h2>Test the painted keys. Move each two-unit
         region within one unit of its target without overlap.
+        {ready && aligned(a) && <Transport sound={sound} />}
         <div className="metal">
           {labels.map((l, i) => (
             <button

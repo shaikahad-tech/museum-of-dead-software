@@ -27,6 +27,7 @@ export default function Ring({ steps, act }: SceneProps) {
     }
     play(false)
   }, [run, pos, route.length])
+  const [from, pick] = useState<number>()
   const cursor = Math.min(pos, route.length - 1)
   return (
     <>
@@ -35,40 +36,60 @@ export default function Ring({ steps, act }: SceneProps) {
           Reconnect seven cached homepages in one circle. Grove always points to
           Fable.
         </p>
-        <svg
-          viewBox="0 0 300 290"
-          className="mx-auto max-w-sm w-full"
-          aria-hidden
-        >
-          {links.map((x, i) => (
-            <path
-              key={i}
-              d={'M' + point(i) + ' L' + point(x)}
-              stroke={route.slice(0, cursor).includes(i) ? 'gold' : '#71654c'}
+        <div className="network">
+          <svg
+            viewBox="0 0 300 290"
+            className="mx-auto max-w-sm w-full"
+            aria-hidden
+          >
+            {links.map((x, i) => (
+              <path
+                key={i}
+                d={'M' + point(i) + ' L' + point(x)}
+                stroke={route.slice(0, cursor).includes(i) ? 'gold' : '#71654c'}
+              />
+            ))}
+            <circle
+              r="6"
+              fill="gold"
+              style={{
+                transform:
+                  'translate(' + point(route[cursor]).join('px,') + 'px)',
+                transition: 'transform 300ms',
+              }}
             />
-          ))}
+          </svg>
           {names.map((n, i) => (
-            <text
+            <button
               key={n}
-              x={point(i)[0]}
-              y={point(i)[1] - 8}
-              fill="wheat"
-              textAnchor="middle"
-              fontSize="11"
+              className="node"
+              style={{
+                left: point(i)[0] / 3 + '%',
+                top: point(i)[1] / 2.9 + '%',
+              }}
+              aria-pressed={i === from}
+              disabled={from === undefined && i === 6}
+              onClick={() => {
+                if (from === undefined) pick(i)
+                else {
+                  if (from !== i) {
+                    act(names[from] + ' → ' + n)
+                    set(0)
+                    play(false)
+                  }
+                  pick(undefined)
+                }
+              }}
             >
               {n}
-            </text>
+            </button>
           ))}
-          <circle
-            r="6"
-            fill="gold"
-            style={{
-              transform:
-                'translate(' + point(route[cursor]).join('px,') + 'px)',
-              transition: 'transform 300ms',
-            }}
-          />
-        </svg>
+        </div>
+        <p role="status">
+          {from === undefined
+            ? 'Choose a page on the map, then its next neighbor.'
+            : names[from] + ' → Choose a destination or tap again to cancel.'}
+        </p>
         {names.map((n, i) => (
           <label key={n} className="row">
             {n} →{' '}

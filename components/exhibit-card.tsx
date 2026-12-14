@@ -1,3 +1,4 @@
+import { playableCase } from '@/lib/play/cases'
 import Link from 'next/link'
 import type { ExhibitWithThumb } from '@/lib/data'
 import { formatAccession, formatEra, wingLabel } from '@/lib/format'
@@ -9,6 +10,11 @@ export function ExhibitCard({ exhibit }: { exhibit: ExhibitWithThumb }) {
       className="group flex flex-col gap-0 border border-border bg-card transition-colors hover:border-primary/60"
     >
       <div className="relative overflow-hidden border-b border-border bg-background p-4">
+        {exhibit.placard && playableCase(exhibit.contentHash) && (
+          <span className="absolute bottom-6 left-6 bg-black/90 px-3 py-2 text-xs tracking-widest text-primary uppercase">
+            ▶ Play inside
+          </span>
+        )}
         <div className="border-6 border-primary/50 shadow-[0_0_40px_-8px_var(--brass)] transition-shadow group-hover:shadow-[0_0_56px_-4px_var(--brass)]">
           {exhibit.thumbnail ? (
             // eslint-disable-next-line @next/next/no-img-element

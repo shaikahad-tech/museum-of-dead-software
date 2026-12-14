@@ -1,3 +1,4 @@
+import { Game } from '@/components/play/game'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -37,12 +38,13 @@ export default async function ExhibitPage({
     notFound()
 
   const { exhibit, assets, tags } = data
+  const item = playableCase(exhibit.contentHash)
   const screenshots = assets.filter((a) => a.kind === 'screenshot')
   const accession = formatAccession(exhibit.accessionYear, exhibit.accessionSeq)
   const era = formatEra(exhibit.eraStart, exhibit.eraEnd, exhibit.eraConfidence)
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
       <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
         <Link href="/gallery" className="hover:text-foreground">
           The Collection
@@ -58,6 +60,24 @@ export default async function ExhibitPage({
         <span className="text-foreground/80">{accession}</span>
       </nav>
 
+      {item && (
+        <Game
+          key={id}
+          embedded
+          gameKey={item.key}
+          gameTitle={item.game}
+          exhibitTitle={exhibit.title}
+          exhibitId={id}
+        />
+      )}
+      {item && (
+        <div id="archive" className="flex items-center justify-between pt-8">
+          <h2 className="font-serif text-3xl">Original artifact</h2>
+          <a href="#game" className="seat">
+            Return to game ↑
+          </a>
+        </div>
+      )}
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-5">
         {/* The artifact, hung and lit */}
         <div className="flex flex-col gap-6 lg:col-span-3">
@@ -88,11 +108,6 @@ export default async function ExhibitPage({
                 No photograph of this artifact survives.
               </p>
             </div>
-          )}
-          {playableCase(exhibit.contentHash) && (
-            <a className="seat" href={`/exhibit/${exhibit.id}/play`}>
-              Play reconstruction
-            </a>
           )}
         </div>
 

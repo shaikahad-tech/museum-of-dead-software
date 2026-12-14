@@ -13,6 +13,7 @@ import {
   type Report,
 } from './reports'
 type Props = {
+  embedded?: boolean
   gameKey: CaseKey
   gameTitle: string
   exhibitTitle: string
@@ -95,11 +96,22 @@ export function Ledger({
   )
 }
 export function Game({
+  embedded = false,
   gameKey: k,
   gameTitle,
   exhibitTitle,
   exhibitId,
 }: Props) {
+  const Wrapper = embedded ? 'section' : 'main'
+  const [expanded, expand] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    const exit = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') expand(false)
+    }
+    document.addEventListener('keydown', exit)
+    return () => document.removeEventListener('keydown', exit)
+  }, [expanded])
   const Scene = scenes[k],
     draft = 'draft-' + k
   const [round, restart] = useState(0)
@@ -137,10 +149,19 @@ export function Game({
     prior(readReports().find((x) => x.key === k))
   }
   return (
-    <main className="night">
-      <nav>
-        <Link href="/play">← Floor plan</Link>
-        <Link href={'/exhibit/' + exhibitId}>Exit to exhibit</Link>
+    <Wrapper
+      id="game"
+      className={'night console-frame ' + (expanded ? 'expanded' : '')}
+      aria-label={exhibitTitle}
+    >
+      <div className="console-title">
+        <h1>{exhibitTitle}</h1>
+        <small>Fictional reconstruction</small>
+      </div>
+      <nav aria-label="Game controls">
+        <button onClick={() => expand(!expanded)}>
+          {expanded ? 'Exit focus' : 'Focus mode'}
+        </button>
         <button
           onClick={() => {
             tone()
@@ -149,10 +170,6 @@ export function Game({
         >
           Sound {sound ? 'on' : 'off'}
         </button>
-      </nav>
-      <small>Fictional reconstruction · {exhibitTitle}</small>
-      <h1>{gameTitle}</h1>
-      <nav>
         <button
           disabled={!steps.length}
           onClick={() => update(steps.slice(0, -1))}
@@ -167,13 +184,25 @@ export function Game({
         >
           Restart
         </button>
+        {embedded ? (
+          <a href="#archive" onClick={() => expand(false)}>
+            Original artifact ↓
+          </a>
+        ) : (
+          <Link href={'/exhibit/' + exhibitId + '#archive'}>
+            Exit to exhibit
+          </Link>
+        )}
+        <Link href="/play">Floor plan</Link>
         {steps.length >= 150 && 'Notebook full. Undo or restart.'}
       </nav>
+      <div className="case-strip">{gameTitle}</div>
       <Filing.Provider value={{ old, file, done }}>
         <div
           className={'bench ' + k}
-          style={{ viewTransitionName: 'artifact' }}
+          style={{ viewTransitionName: embedded ? undefined : 'artifact' }}
         >
+          {!ready && <p role="status">Opening {gameTitle}…</p>}
           {ready && (
             <Scene
               key={k + round}
@@ -187,6 +216,6 @@ export function Game({
           )}
         </div>
       </Filing.Provider>
-    </main>
+    </Wrapper>
   )
 }

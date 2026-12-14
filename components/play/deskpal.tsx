@@ -21,7 +21,10 @@ export default function Desk({ steps, act }: SceneProps) {
     <>
       <section>
         <small>DeskPal · Import assistant</small>
-        <h2>Sunday 8 July · 16:00 · Station</h2>
+        <h2 aria-live="polite">
+          {day ? 'Monday 9 July' : 'Sunday 8 July'} · 16:00 ·{' '}
+          {place ? 'North Station' : 'Station'}
+        </h2>
         <p>Repeating events copied. Exceptions skipped.</p>Restore three notes
         to find Dad and keep his voice.
         <div className="tiles">
