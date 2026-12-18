@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 const melody = [
   220, 330, 440, 494, 392, 330, 294, 247, 220, 294, 330, 440, 392, 294, 247,
   165,
@@ -6,6 +6,7 @@ const melody = [
 export function Transport({ sound }: { sound: boolean }) {
   const [running, play] = useState(false)
   const [beat, seek] = useState(0)
+  const beatRef = useRef(0)
   useEffect(() => {
     if (!running) return
     const ctx =
@@ -24,10 +25,11 @@ export function Transport({ sound }: { sound: boolean }) {
       voice.start()
       voice.stop(ctx.currentTime + 0.29)
     }
-    let i = beat
+    let i = beatRef.current
     tick(i)
     const timer = setInterval(() => {
       i = (i + 1) % melody.length
+      beatRef.current = i
       seek(i)
       tick(i)
     }, 300)
@@ -58,6 +60,7 @@ export function Transport({ sound }: { sound: boolean }) {
       <button
         onClick={() => {
           play(false)
+          beatRef.current = 0
           seek(0)
         }}
       >
@@ -66,7 +69,9 @@ export function Transport({ sound }: { sound: boolean }) {
       <button
         onClick={() => {
           play(false)
-          seek((beat + 4) % 16)
+          const next = (beat + 4) % 16
+          beatRef.current = next
+          seek(next)
         }}
       >
         Seek +4

@@ -21,11 +21,16 @@ export default function Ring({ steps, act }: SceneProps) {
     [pos, set] = useState(0),
     [run, play] = useState(false)
   useEffect(() => {
-    if (run && pos < route.length - 1) {
-      const t = setTimeout(() => set(pos + 1), 320)
-      return () => clearTimeout(t)
-    }
-    play(false)
+    if (!run) return
+    const advance = pos < route.length - 1
+    const t = setTimeout(
+      () => {
+        if (advance) set(pos + 1)
+        else play(false)
+      },
+      advance ? 320 : 0,
+    )
+    return () => clearTimeout(t)
   }, [run, pos, route.length])
   const [from, pick] = useState<number>()
   const cursor = Math.min(pos, route.length - 1)

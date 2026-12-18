@@ -43,11 +43,14 @@ const slots: Record<CaseKey, number> = {
 export function Seat({ games }: { games: Games }) {
   const [href, set] = useState('/play')
   useEffect(() => {
-    const rows = readReports(),
-      next =
-        games.find((g) => get('draft-' + g.key).length > 2) ||
-        games.find((g) => !rows.some((r) => r.key === g.key))
-    if (next) set('/exhibit/' + next.id + '/play')
+    const timer = setTimeout(() => {
+      const rows = readReports(),
+        next =
+          games.find((g) => get('draft-' + g.key).length > 2) ||
+          games.find((g) => !rows.some((r) => r.key === g.key))
+      if (next) set('/exhibit/' + next.id + '/play')
+    }, 0)
+    return () => clearTimeout(timer)
   }, [games])
   return (
     <Link className="seat" href={href}>
@@ -61,7 +64,14 @@ export function Motion() {
     document.documentElement.classList.toggle('still', v)
     set(v)
   }
-  useEffect(() => apply(get('mds-still') === 'yes'), [])
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const reduced = get('mds-still') === 'yes'
+      document.documentElement.classList.toggle('still', reduced)
+      set(reduced)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <button
       className="p-3 text-xs"
@@ -123,8 +133,13 @@ export function Drawer({ games }: { games: Games }) {
     [claim, say] = useState(''),
     [walk, move] = useState(-1)
   useEffect(() => {
-    set(readReports().filter((r) => games.some((g) => g.key === r.key)))
-    return () => tone()
+    const timer = setTimeout(() => {
+      set(readReports().filter((r) => games.some((g) => g.key === r.key)))
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+      tone()
+    }
   }, [games])
   const wing = (k: CaseKey) => games.find((g) => g.key === k)?.wing
   const evidence = rows.filter((r) => chosen.includes(r.key)),
