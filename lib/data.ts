@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 import { artifactUrl } from '@/lib/blob'
 import { db } from '@/lib/db'
 import { exhibitAssets, exhibitTags, exhibits, tags } from '@/lib/db/schema'
@@ -38,6 +38,16 @@ export async function getRecentExhibits(
   return attachThumbnails(rows)
 }
 
+export async function getRandomExhibit() {
+  const rows = await db
+    .select({ id: exhibits.id, title: exhibits.title })
+    .from(exhibits)
+    .where(and(eq(exhibits.status, 'published'), isNotNull(exhibits.placard)))
+    .orderBy(sql`random()`)
+    .limit(1)
+  return rows[0] ?? null
+}
+
 export async function getWingCounts(): Promise<Record<string, number>> {
   const rows = await db
     .select({ category: exhibits.category, total: count() })
@@ -51,15 +61,22 @@ export async function getGalleryExhibits(options: {
   year?: number
   wing?: string
   tag?: string
+  query?: string
   page?: number
   pageSize?: number
 }): Promise<{ items: ExhibitWithThumb[]; total: number }> {
-  const { wing, tag, page = 1, pageSize = 12 } = options
+  const { wing, tag, query, page = 1, pageSize = 12 } = options
   const conditions = [eq(exhibits.status, 'published' as const)]
   if (options.year)
     conditions.push(
       sql`(${exhibits.eraStart} IS NULL OR ${exhibits.eraStart} <= ${options.year}) AND (${exhibits.eraEnd} IS NULL OR ${exhibits.eraEnd} >= ${options.year})`,
     )
+  if (query) {
+    const pattern = `%${query}%`
+    conditions.push(
+      sql`(${exhibits.title} ILIKE ${pattern} OR coalesce(${exhibits.placard}::text, '') ILIKE ${pattern} OR coalesce(${exhibits.sourceUrl}, '') ILIKE ${pattern})`,
+    )
+  }
   if (wing && ['website', 'desktop_app', 'game'].includes(wing)) {
     conditions.push(
       eq(exhibits.category, wing as 'website' | 'desktop_app' | 'game'),

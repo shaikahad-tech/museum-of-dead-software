@@ -1,6 +1,6 @@
 # The Museum of Dead Software
 
-Explore discontinued games, desktop apps and websites through screenshots and short exhibit labels. Visitors can submit an artifact, and the app checks for duplicates before a curator reviews the submission.
+Explore discontinued games, desktop apps and websites through screenshots, short exhibit labels, searchable records and playable fictional reconstructions. Visitors can submit an artifact, and the app checks for duplicates before a curator reviews the submission.
 
 [Browse the collection](https://museum-of-dead-software.vercel.app/gallery) · [Visit PixelPets Plaza](https://museum-of-dead-software.vercel.app/exhibit/0e3cf153-b778-4123-a770-480efa39eea2)
 
@@ -12,7 +12,7 @@ Explore discontinued games, desktop apps and websites through screenshots and sh
 | --- | --- |
 | Intake | [Upload validation](lib/validate-upload.ts), [rate limits](lib/rate-limit.ts) and [content hashes](lib/hashing.ts) help filter invalid and duplicate submissions. |
 | Interpretation | A [two-model workflow](lib/docent.ts) uses Haiku to screen evidence and Sonnet to write a placard. The prompt asks the model to flag uncertain dates and origins. |
-| Curation | The [admin area](app/admin) supports review and moderation. The [gallery](app/gallery) filters published exhibits by wing and tag. |
+| Curation | The [admin area](app/admin) supports review and moderation. The [gallery](app/gallery) filters published exhibits by wing, tag, year and text search. |
 
 ## Run the gallery locally
 
