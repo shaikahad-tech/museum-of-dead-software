@@ -8,7 +8,7 @@ Use the README local seed instructions with a disposable database. Open a galler
 - Defrag Deluxe — move B left, then C left twice. Pack A, B and C without gaps.
 - RingWorld — change Echo to Grove and Fable to Atlas. Run the surfer. These two edits preserve five of seven edges, optimal because each loop needs an exit.
 - PixelPets — Feed, Request receipt, Copy nickname, Record gesture. The receipt arrives on turn four. Other choices produce partial records.
-- Shardfall — photograph Bakery, use Bell twice, Ferry, Wait and photograph Square. Choose the first shot for a private farewell or the second for the crowd and guild endings. Restart after filing to compare ghost positions. The square holds dancers. Uncalled walkers follow the schedule.
+- Shardfall — photograph Bakery, use Bell twice, Ferry, Wait and photograph Square. Choose #1 for a private farewell or #6 for the crowd and guild endings. Restart after filing to compare ghost positions. The square holds dancers. Uncalled walkers follow the schedule.
 - TuneTracker — test the three painted controls. Move Play, Stop and Seek to 1, 4 and 7. Enable Sound and press Play in the repaired deck to hear Harbor Lights. A one-unit deviation can work if regions do not overlap.
 - Shrine — pin all three years. Cite 2001 for Contradicted, 1999 for Supported and 2003 for Unknown.
 
