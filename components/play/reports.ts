@@ -15,6 +15,7 @@ export const keys = [
   'shardfall',
   'tunetracker',
   'shrine',
+  'defrag',
 ] as const
 const prefix = 'mds-conservation-v1'
 const fallback = new Map<string, string>()
@@ -104,15 +105,16 @@ let audio: AudioContext | undefined
 export function tone(key?: CaseKey, finished?: () => void) {
   if (audio) void audio.close()
   audio = undefined
-  if (!key || !window.AudioContext) return finished?.()
-  const ctx = (audio = new AudioContext())
+  if (!key || typeof window === 'undefined' || !window.AudioContext)
+    return finished?.()
+  const ctx = (audio = new window.AudioContext())
   const i = keys.indexOf(key)
   for (let j = 0; j < 3; j++) {
     const o = ctx.createOscillator(),
       g = ctx.createGain(),
       t = ctx.currentTime + j * 0.16
     o.type = i % 2 ? 'sine' : 'triangle'
-    o.frequency.value = [150, 390, 680, 520, 240, 850][i] * [1, 1.5, 1.25][j]
+    o.frequency.value = [150, 390, 680, 520, 240, 850, 330][i] * [1, 1.5, 1.25][j]
     g.gain.setValueAtTime(0.05, t)
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28)
     o.connect(g).connect(ctx.destination)

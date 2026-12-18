@@ -95,6 +95,19 @@ const seeds = [
       cause_of_death: 'Adobe Flash end-of-life, December 31, 2020. The pets are presumed fed.',
     },
   },
+  {
+    title: 'Defrag Deluxe 97',
+    category: 'desktop_app',
+    eraStart: 1997, eraEnd: 2004,
+    image: '/images/seeds/defrag.svg',
+    tags: ['defragmentation', 'disk-utility', 'shareware', 'windows-97'],
+    placard: {
+      origin: 'Bundleware on a museum repair-station CD',
+      medium: '16-bit disk utility, FAT12/16, beveled dialog boxes',
+      placard: 'Defrag Deluxe promised a faster computer by moving files into neat rows. Its recovery console preserved the fragments of a disk that had outlived its owner, one sector at a time.',
+      cause_of_death: 'Modern filesystems and quieter PCs; the recovery disk was retired in 2004.',
+    },
+  },
 ]
 
 const client = await pool.connect()

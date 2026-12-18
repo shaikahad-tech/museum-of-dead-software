@@ -339,6 +339,39 @@
   background: #222522;
   color: #ecebcd;
 }
+.defrag .sectors {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 1rem 0;
+}
+.defrag .sector {
+  display: flex;
+  min-height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #aa915763;
+  background: #27241d;
+  color: #ffedc9;
+  text-align: center;
+}
+.defrag .sector small {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+.defrag .sector b {
+  font-size: 20px;
+}
+.defrag .tiles .carbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.defrag .tiles .carbon b {
+  width: 100%;
+}
 .pet {
   width: 100%;
   max-height: 300px;
@@ -745,6 +778,11 @@ body:has(.console-frame.expanded) {
 .shrine .cache button {
   color: #b7dcff;
   text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .defrag .sectors {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @media (max-width: 720px) {
   .console-frame .bench {

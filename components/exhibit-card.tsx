@@ -12,7 +12,7 @@ export function ExhibitCard({ exhibit }: { exhibit: ExhibitWithThumb }) {
       <div className="relative overflow-hidden border-b border-border bg-background p-4">
         {exhibit.placard && playableCase(exhibit.contentHash) && (
           <span className="absolute bottom-6 left-6 bg-black/90 px-3 py-2 text-xs tracking-widest text-primary uppercase">
-            ▶ Play inside
+            ▶ Playable reconstruction
           </span>
         )}
         <div className="border-6 border-primary/50 shadow-[0_0_40px_-8px_var(--brass)] transition-shadow group-hover:shadow-[0_0_56px_-4px_var(--brass)]">

@@ -32,6 +32,7 @@ const scenes = {
   shardfall: dynamic(() => import('./shardfall')),
   tunetracker: dynamic(() => import('./tunetracker')),
   shrine: dynamic(() => import('./shrine')),
+  defrag: dynamic(() => import('./defrag')),
 }
 import { createContext, useContext } from 'react'
 const Filing = createContext<{
@@ -121,18 +122,23 @@ export function Game({
     [done, mark] = useState(''),
     [ready, start] = useState(false)
   useEffect(() => {
-    prior(readReports().find((r) => r.key === k))
-    try {
-      const arr = JSON.parse(get(draft))
-      if (
-        Array.isArray(arr) &&
-        arr.length <= 150 &&
-        arr.every((x) => typeof x === 'string' && x.length < 150)
-      )
-        set(arr)
-    } catch {}
-    start(true)
-    return () => tone()
+    const timer = setTimeout(() => {
+      prior(readReports().find((r) => r.key === k))
+      try {
+        const arr = JSON.parse(get(draft))
+        if (
+          Array.isArray(arr) &&
+          arr.length <= 150 &&
+          arr.every((x) => typeof x === 'string' && x.length < 150)
+        )
+          set(arr)
+      } catch {}
+      start(true)
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+      tone()
+    }
   }, [k, draft])
   function update(a: string[]) {
     mark('')

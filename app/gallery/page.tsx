@@ -2,7 +2,7 @@ import { Year } from '@/components/play/year'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ExhibitCard } from '@/components/exhibit-card'
-import { getAllTags, getGalleryExhibits } from '@/lib/data'
+import { getAllTags, getGalleryExhibits, getRandomExhibit } from '@/lib/data'
 import { WINGS } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -20,6 +20,7 @@ export default async function GalleryPage({
     year?: string
     wing?: string
     tag?: string
+    q?: string
     page?: string
   }>
 }) {
@@ -27,32 +28,38 @@ export default async function GalleryPage({
   const year = /^[1-9][0-9]{0,3}$/.test(params.year || '') ? params.year || '' : ''
   const wing = params.wing
   const tag = params.tag
+  const query = (params.q ?? '').trim().slice(0, 120)
   const page = Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1)
 
-  const [{ items, total }, allTags] = await Promise.all([
+  const [{ items, total }, allTags, random] = await Promise.all([
     getGalleryExhibits({
       year: Number(year),
       wing,
       tag,
+      query: query || undefined,
       page,
       pageSize: PAGE_SIZE,
     }),
     getAllTags(),
+    getRandomExhibit(),
   ])
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   const buildHref = (overrides: {
     wing?: string | null
     tag?: string | null
+    q?: string | null
     page?: number
   }) => {
     const q = new URLSearchParams()
     const w = overrides.wing === undefined ? wing : overrides.wing
     const t = overrides.tag === undefined ? tag : overrides.tag
+    const search = overrides.q === undefined ? query : overrides.q
     const p = overrides.page ?? 1
     if (year) q.set('year', year)
     if (w) q.set('wing', w)
     if (t) q.set('tag', t)
+    if (search) q.set('q', search)
     if (p > 1) q.set('page', String(p))
     const s = q.toString()
     return s ? `/gallery?${s}` : '/gallery'
@@ -75,6 +82,60 @@ export default async function GalleryPage({
           resident docent.
         </p>
       </header>
+
+      {random && (
+        <div className="mt-6">
+          <Link
+            href={`/exhibit/${random.id}`}
+            className="border border-border px-4 py-2 text-sm text-primary transition-colors hover:border-primary hover:text-foreground"
+          >
+            Surprise me · {random.title || 'Untitled artifact'} →
+          </Link>
+        </div>
+      )}
+
+      <form
+        role="search"
+        action="/gallery"
+        method="get"
+        className="mt-6 flex flex-col gap-3"
+      >
+        {year && <input type="hidden" name="year" defaultValue={year} />}
+        {wing && <input type="hidden" name="wing" defaultValue={wing} />}
+        {tag && <input type="hidden" name="tag" defaultValue={tag} />}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="collection-search" className="sr-only">
+            Search the collection
+          </label>
+          <input
+            key={query}
+            id="collection-search"
+            name="q"
+            type="search"
+            defaultValue={query}
+            placeholder="Search titles, placards, provenance"
+            className="min-h-11 min-w-0 flex-1 border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+          />
+          <button
+            type="submit"
+            className="border border-primary bg-primary px-5 py-2 text-xs tracking-widest text-primary-foreground uppercase transition-opacity hover:opacity-90"
+          >
+            Search
+          </button>
+          {query && (
+            <Link
+              href={buildHref({ q: null, page: 1 })}
+              className="flex min-h-11 items-center px-3 text-sm text-muted-foreground hover:text-foreground"
+            >
+              Clear search
+            </Link>
+          )}
+        </div>
+      </form>
+      <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+        Playable exhibits are fictional reconstructions, not restored original
+        software.
+      </p>
 
       <Year key={year} year={year} />
       <nav aria-label="Museum wings" className="mt-8 flex flex-wrap gap-2">
@@ -135,7 +196,7 @@ export default async function GalleryPage({
       {items.length === 0 ? (
         <div className="mt-16 border border-border bg-card p-12 text-center">
           <p className="font-serif text-2xl text-foreground italic">
-            This wing is empty.
+            {query ? 'No artifacts match your search.' : 'This wing is empty.'}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             No artifacts match the current filters. The museum welcomes{' '}

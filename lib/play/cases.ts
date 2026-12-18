@@ -38,6 +38,12 @@ export const cases = [
     game: 'The Missing Guestbook',
     wing: 'website',
   },
+  {
+    key: 'defrag',
+    title: 'Defrag Deluxe 97',
+    game: 'The Last Fragment',
+    wing: 'desktop_app',
+  },
 ] as const
 export type CaseKey = (typeof cases)[number]['key']
 export function playableCase(hash: string) {
