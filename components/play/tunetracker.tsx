@@ -4,7 +4,9 @@ import { aligned } from './evidence'
 const labels = ['Play', 'Stop', 'Seek']
 export default function Tune({ steps, act, sound }: SceneProps) {
   const tests = steps.filter((s) => s.startsWith('Test')),
-    ready = tests.length === 3
+    ready = labels.every((label) =>
+      tests.some((s) => s.endsWith(' → ' + label)),
+    )
   const a = labels.map((l, i) =>
     Number(
       steps.findLast((s) => s.startsWith(l + ' at '))?.split(' ')[2] ??

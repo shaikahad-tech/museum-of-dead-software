@@ -12,24 +12,34 @@ import {
 } from './reports'
 import type { stations, CaseKey } from '@/lib/play/cases'
 type Games = Awaited<ReturnType<typeof stations>>
-const info = [
-  [
+const info: Record<CaseKey, [string, string, string, string]> = {
+  deskpal: [
     'Find Dad at the station',
     'Calendar import',
     'Recurring appointments vanish',
     'Paper keys',
   ],
-  [
+  ringworld: [
     'Reconnect seven neighbors',
     'Hosting',
     'Next links stop responding',
     'Dial tone',
   ],
-  ['Keep a meal receipt', 'Runtime', 'Pet gestures freeze', 'Ear chirp'],
-  ['Keep the last photograph', 'Server', 'Dancers disconnect', 'Ferry bell'],
-  ['Repair three controls', 'Runtime', 'Playback stops', 'Three notes'],
-  ['Date the missing signatures', 'Hosting', 'Signing closes', 'Page chime'],
-]
+  pixelpets: ['Keep a meal receipt', 'Runtime', 'Pet gestures freeze', 'Ear chirp'],
+  shardfall: ['Keep the last photograph', 'Server', 'Dancers disconnect', 'Ferry bell'],
+  tunetracker: ['Repair three controls', 'Runtime', 'Playback stops', 'Three notes'],
+  shrine: ['Date the missing signatures', 'Hosting', 'Signing closes', 'Page chime'],
+  defrag: ['Pack the last files', 'Runtime', 'Files stay scattered', 'Disk chirp'],
+}
+const slots: Record<CaseKey, number> = {
+  deskpal: 0,
+  ringworld: 1,
+  pixelpets: 2,
+  tunetracker: 3,
+  shrine: 4,
+  shardfall: 5,
+  defrag: 6,
+}
 export function Seat({ games }: { games: Games }) {
   const [href, set] = useState('/play')
   useEffect(() => {
@@ -118,8 +128,16 @@ export function Drawer({ games }: { games: Games }) {
   }, [games])
   const wing = (k: CaseKey) => games.find((g) => g.key === k)?.wing
   const evidence = rows.filter((r) => chosen.includes(r.key)),
-    ready = evidence.length === 3 && claim
-  const slot = (i: number) => [0, 1, 2, 5, 3, 4][keys.indexOf(games[i].key)]
+    complete = games.length > 0 && rows.length === games.length,
+    requiredWings = ['desktop_app', 'website', 'game'].filter((w) =>
+      games.some((g) => g.wing === w),
+    ),
+    ready =
+      complete &&
+      requiredWings.length === 3 &&
+      evidence.length === requiredWings.length &&
+      Boolean(claim)
+  const slot = (i: number) => slots[games[i].key]
   const g = games[selected],
     filed = (k: CaseKey) => rows.some((r) => r.key === k)
   return (
@@ -155,7 +173,7 @@ export function Drawer({ games }: { games: Games }) {
                   aria-hidden="true"
                 >
                   <path
-                    d="M150 205V160H15V15H285V160H150M105 15V160M195 15V160M15 90H285 M5 5H295V170H160V205H140V170H5Z"
+                    d="M150 205V180H15V15H285V180H150M105 15V180M195 15V180M15 70H285M15 125H285M5 5H295V190H160V205H140V190H5Z"
                     fill="none"
                     stroke="currentColor"
                   />
@@ -175,10 +193,10 @@ export function Drawer({ games }: { games: Games }) {
                     key={selected}
                     className="trace"
                     d={
-                      'M150 205V145H' +
+                      'M150 205V180H' +
                       (60 + 90 * (slot(selected) % 3)) +
                       'V' +
-                      (55 + 75 * Math.floor(slot(selected) / 3))
+                      (55 + 56 * Math.floor(slot(selected) / 3))
                     }
                     stroke="currentColor"
                     strokeWidth="3"
@@ -190,7 +208,7 @@ export function Drawer({ games }: { games: Games }) {
                     key={x.key}
                     style={{
                       left: 20 + 30 * (slot(i) % 3) + '%',
-                      top: 26 + 36 * Math.floor(slot(i) / 3) + '%',
+                      top: 26 + 27 * Math.floor(slot(i) / 3) + '%',
                     }}
                     aria-pressed={selected === i}
                     aria-label={x.game}
@@ -209,7 +227,7 @@ export function Drawer({ games }: { games: Games }) {
                 </small>
                 <h2>{g.game}</h2>
                 <p>{g.title}</p>
-                {info[keys.indexOf(g.key)][0]}
+                {info[g.key][0]}
                 <Link className="seat mt-4" href={'/exhibit/' + g.id + '/play'}>
                   Play reconstruction →
                 </Link>
@@ -228,7 +246,7 @@ export function Drawer({ games }: { games: Games }) {
           </button>
         ))}
         {games.map((x) => {
-          const [, dep, loss] = info[keys.indexOf(x.key)]
+          const [, dep, loss] = info[x.key]
           return (
             <p key={x.key}>
               <span style={{ opacity: dep === off ? 0.55 : 1 }}>
@@ -272,7 +290,7 @@ export function Drawer({ games }: { games: Games }) {
                 tone(r.key, () => sound(''))
               }}
             >
-              {info[keys.indexOf(r.key)][3]} · 0.6s{' '}
+              {info[r.key][3]} · 0.6s{' '}
               {playing === r.key && <span className="scope">▂▅█▃▇▂</span>}
             </button>
           ))}
@@ -286,7 +304,7 @@ export function Drawer({ games }: { games: Games }) {
           </button>
         </details>
       )}
-      {rows.length === 6 && (
+      {complete && requiredWings.length === 3 && (
         <>
           <h2>Conservation hearing</h2>
           <p>Choose one fact from each wing to defend a claim.</p>
@@ -321,7 +339,7 @@ export function Drawer({ games }: { games: Games }) {
           {!ready ? (
             <p>
               Needed ·{' '}
-              {['desktop_app', 'website', 'game']
+              {requiredWings
                 .filter((w) => !chosen.some((k) => wing(k) === w))
                 .join(', ')}{' '}
               {!claim && ' / claim'}
@@ -351,17 +369,19 @@ export function Drawer({ games }: { games: Games }) {
                 <button onClick={() => move(0)}>Closing walk</button>
               ) : (
                 <section className="hall" key={walk}>
-                  {walk < 6 ? (
+                  {walk < rows.length ? (
                     <>
                       <h2>{rows[walk].title}</h2>
                       <p>{rows[walk].memory}</p>
                       <p>{rows[walk].fact}</p>
                       <button onClick={() => move(walk + 1)}>
-                        {walk === 5 ? 'Switch off lamp' : 'Next station'}
+                        {walk === rows.length - 1
+                          ? 'Switch off lamp'
+                          : 'Next station'}
                       </button>
                     </>
                   ) : (
-                    <h2 className="darken">{rows[5].question}</h2>
+                    <h2 className="darken">{rows.at(-1)?.question}</h2>
                   )}
                   <button onClick={() => move(-1)}>Reopen museum</button>
                   <a href="#label">View label</a>

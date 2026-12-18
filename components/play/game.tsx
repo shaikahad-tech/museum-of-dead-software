@@ -32,6 +32,7 @@ const scenes = {
   shardfall: dynamic(() => import('./shardfall')),
   tunetracker: dynamic(() => import('./tunetracker')),
   shrine: dynamic(() => import('./shrine')),
+  defrag: dynamic(() => import('./defrag')),
 }
 import { createContext, useContext } from 'react'
 const Filing = createContext<{

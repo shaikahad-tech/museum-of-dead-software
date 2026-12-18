@@ -8,7 +8,10 @@ export function Transport({ sound }: { sound: boolean }) {
   const [beat, seek] = useState(0)
   useEffect(() => {
     if (!running) return
-    const ctx = sound && window.AudioContext ? new AudioContext() : null
+    const ctx =
+      sound && typeof window !== 'undefined' && window.AudioContext
+        ? new window.AudioContext()
+        : null
     function tick(i: number) {
       if (!ctx) return
       const voice = ctx.createOscillator(),

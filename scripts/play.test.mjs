@@ -8,6 +8,7 @@ import {
 import { trace, broken, score, optimum } from '../components/play/ring.ts'
 import { dance, endings } from '../components/play/town.ts'
 import { readReports, put } from '../components/play/reports.ts'
+import { defrag, initialSectors, move } from '../components/play/disk.ts'
 const wins = []
 let count = 0
 for (let i = 0; i < 64; i++) {
@@ -43,6 +44,17 @@ assert.deepEqual(endings(run.photos[1].people), [
   'All guilds',
 ])
 assert.equal(run.frames[4].slice(8).filter((x) => x === 4).length, 4)
+assert(!defrag([]).complete)
+const recovered = defrag(['Move B left', 'Move C left', 'Move C left'])
+assert(recovered.complete)
+assert.equal(recovered.moves, 3)
+assert.deepEqual(recovered.sectors, ['A', 'A', 'B', 'C', '', '', '', ''])
+assert(!defrag(['Move B left', 'Move C left']).complete)
+assert.equal(move(initialSectors, 'A', 'left'), null)
+assert.equal(
+  move(move(initialSectors, 'B', 'left'), 'A', 'right'),
+  null,
+)
 put('mds-conservation-v1', '{')
 assert.deepEqual(readReports(), [])
-console.log('All six case checks passed')
+console.log('All seven case checks passed')

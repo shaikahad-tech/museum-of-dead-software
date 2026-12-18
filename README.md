@@ -25,4 +25,4 @@ node scripts/seed.mjs
 pnpm dev
 ```
 
-Open the [local collection](http://localhost:3000/gallery). The seed script adds six example exhibits. Live submissions also need Vercel Blob and AI Gateway access. Configure `IP_HASH_SALT` for rate limiting and `ADMIN_PASSWORD` for curator access.
+Open the [local collection](http://localhost:3000/gallery). The seed script adds seven example exhibits. Live submissions also need Vercel Blob and AI Gateway access. Configure `IP_HASH_SALT` for rate limiting and `ADMIN_PASSWORD` for curator access.

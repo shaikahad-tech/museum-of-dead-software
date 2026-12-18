@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <rect width="640" height="480" fill="#171713"/>
+  <rect x="28" y="28" width="584" height="424" rx="12" fill="#26231e" stroke="#aa9157" stroke-width="4"/>
+  <text x="62" y="94" fill="#ffedc9" font-family="monospace" font-size="34">DEFRAG DELUXE 97</text>
+  <text x="62" y="130" fill="#e9c584" font-family="monospace" font-size="18">RECOVERY CONSOLE / DISK 01</text>
+  <g font-family="monospace" font-size="22" text-anchor="middle">
+    <rect x="62" y="174" width="62" height="82" fill="#c6dfb6" stroke="#ffedc9" stroke-width="2"/>
+    <rect x="130" y="174" width="62" height="82" fill="#c6dfb6" stroke="#ffedc9" stroke-width="2"/>
+    <rect x="198" y="174" width="62" height="82" fill="#27241d" stroke="#71654c" stroke-width="2"/>
+    <rect x="266" y="174" width="62" height="82" fill="#ffc97a" stroke="#ffedc9" stroke-width="2"/>
+    <rect x="334" y="174" width="62" height="82" fill="#27241d" stroke="#71654c" stroke-width="2"/>
+    <rect x="402" y="174" width="62" height="82" fill="#ff8188" stroke="#ffedc9" stroke-width="2"/>
+    <rect x="470" y="174" width="62" height="82" fill="#27241d" stroke="#71654c" stroke-width="2"/>
+    <rect x="538" y="174" width="42" height="82" fill="#27241d" stroke="#71654c" stroke-width="2"/>
+  </g>
+  <g fill="#ffedc9" font-family="monospace" font-size="24" text-anchor="middle">
+    <text x="93" y="224">A</text><text x="161" y="224">A</text><text x="297" y="224">B</text><text x="433" y="224">C</text>
+  </g>
+  <text x="62" y="326" fill="#91efc4" font-family="monospace" font-size="20">A A · B · C · · ·</text>
+  <text x="62" y="374" fill="#e9c584" font-family="monospace" font-size="18">PACK FILES / PRESERVE ORDER</text>
+  <rect x="62" y="402" width="516" height="8" fill="#438673"/>
+</svg>
